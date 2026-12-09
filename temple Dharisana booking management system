@@ -1,0 +1,546 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Multi-Temple Booking System</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      margin: 0;
+      padding: 0;
+      background-image: url('back.jpg');
+      background-size: cover;
+      background-position: center;
+      background-repeat: no-repeat;
+      color: #333;
+    }
+    .navbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background-color: rgba(0, 0, 0, 0.7);
+      padding: 10px 20px;
+    }
+    .navbar h1 {
+                                                                
+      margin: 0;
+      font-size: 24px;
+      color: #fff;
+    }
+    .navbar ul {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      gap: 20px;
+    }
+    .navbar ul li a {
+      color: #fff;
+      text-decoration: none;
+      font-size: 16px;
+      padding: 8px 12px;
+      border-radius: 4px;
+    }
+    .navbar ul li a:hover {
+      background-color: #28a745;
+      color: #fff;
+    }
+    .container {
+      max-width: 600px;
+      margin: 20px auto;
+      padding: 20px;
+      background: rgba(250, 248, 248, 0.9);
+                                                           
+ border-radius: 8px;
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+      color: #333;
+    }
+    h1, h2 {
+      text-align: center;
+    }
+    input, select, button {
+      width: 100%;
+      padding: 10px;
+      margin: 10px 0;
+      border: 1px solid transparent;
+      border-radius: 4px;
+      background-color: rgba(255, 255, 255, 0.7);
+    }
+    button {
+      background-color: #28a745;
+      color: #fff;
+      cursor: pointer;
+    }
+    button:hover {
+      background-color: #218838;
+    }
+    .error {
+      color: red;
+      text-align: center;
+    }
+                                                           
+.hidden {
+      display: none;
+    }
+    .age-inputs {
+      margin-top: 10px;
+    }
+    .age-box {
+      margin-bottom: 5px;
+    }
+    .qr-code-image {
+      width: 150px;
+      height: 150px;
+      margin: 10px auto;
+      display: block;
+    }
+    .temple-card {
+      display: flex;
+      align-items: center;
+      padding: 10px;
+      border-bottom: 1px solid #ccc;
+      cursor: pointer;
+    }
+    .temple-card img {
+      width: 80px;
+      height: 80px;
+      object-fit: cover;
+      border-radius: 4px;
+                                                             
+ margin-right: 10px;
+    }
+  </style>
+</head>
+<body>
+
+<!-- Navigation Bar -->
+<div class="navbar">
+  <h1>Multi-Temple Booking</h1>
+  <ul>
+    <li><a href="#" onclick="showSection('loginPage')">Login/Register</a></li>
+    <li><a href="#" onclick="showSection('templePage')">Select Temple</a></li>
+    <li><a href="#" onclick="showSection('bookingPage')">Book Now</a></li>
+    <li><a href="#" onclick="viewBookings()">View Bookings</a></li>
+    <li><a href="#" onclick="showSection('adminLoginPage')">Admin Login</a></li>
+  </ul>
+</div>
+<!-- Main Content -->
+<div class="container">
+  <!-- Login/Register Page -->
+  <div id="loginPage">
+    <h1>Login/Register</h1>
+    <input type="text" id="username" placeholder="Username" required />
+    <input type="password" id="password" placeholder="Password" required />
+    <button onclick="register()">Register</button>
+    <button onclick="login()">Login</button>
+                                                            
+    <p class="error" id="authError"></p>
+  </div>
+  <!-- Temple Selection Page -->
+  <div id="templePage" class="hidden">
+    <h1>Select Temple</h1>
+    <div class="temple-card">
+      <img src="muruga.jpg" alt="Murugan Temple" onclick="selectTemple('Murugan Temple', 'muruga.jpg')" />
+      <div>
+        <h3>Murugan Temple</h3>
+        <p>Famous for its ancient architecture.</p>
+      </div>
+    </div>
+    <div class="temple-card">
+      <img src="thiruchendoor.jpg" alt="Mariyamman Temple" onclick="selectTemple('Mariyamman Temple', 'thiruchendoor.jpg')" />
+      <div>
+        <h3>Mariyamman Temple</h3>
+        <p>Known for spiritual significance.</p>
+      </div>
+    </div>
+  </div>
+  <!-- Booking Details Page -->
+  <div id="bookingPage" class="hidden">
+    <h1>Booking Details for <span id="selectedTempleName"></span></h1>
+    <label>Available Seats: <span id="availableSeats">50</span></label><br />
+    <label>Date: <input type="date" id="bookingDate" required /></label><br />
+                                                              
+ <label>Pooja Type:
+      <select id="poojaType" onchange="updateTimingOptions()">
+        <option value="Regular">Regular</option>
+        <option value="Special">Special (+₹500)</option>
+      </select>
+    </label><br />
+    <label>Time: <select id="bookingTime"></select></label><br />
+    <label>Number of Members: <input type="number" id="numMembers" min="1" required oninput="generateAgeInputs()" /></label><br />
+    <div id="ageInputsContainer" class="age-inputs"></div>
+    <label>Differently Abled Person?:
+      <select id="differentlyAbled" onchange="toggleAssistanceQuestion()">
+        <option value="No">No</option>
+        <option value="Yes">Yes</option>
+      </select>
+    </label><br />
+    <div id="assistanceQuestion" class="hidden">
+      <label>Do you need assistance?
+        <select id="needHelp">
+          <option value="No">No</option>
+          <option value="Yes">Yes</option>
+        </select>
+      </label><br />
+    </div>
+    <button onclick="calculateAmount()">Calculate Amount</button>
+    <label>Total Amount: ₹<span id="totalAmount">0</span></label><br />
+    <button onclick="confirmBooking()">Confirm Booking</button>
+                                                         
+</div>
+
+  <!-- Payment Page -->
+  <div id="paymentPage" class="hidden">
+    <h1>Payment</h1>
+    <label>Amount: ₹<span id="paymentAmount">0</span></label><br />
+    <label>Email: <input type="email" id="userEmail" placeholder="Enter your email" required /></label><br />
+    <button onclick="verifyEmail()">Verify Email</button>
+    <!-- OTP Input Section -->
+    <div id="otpSection" class="hidden">
+      <label>Enter Verification Code: <input type="text" id="otpInput" maxlength="6" /></label>
+      <button onclick="submitOtp()">Submit Code</button>
+    </div>
+    <!-- QR Code Section -->
+    <div id="qrCodeFields" class="hidden">
+      <img src="qrc.jpg" alt="QR Code" class="qr-code-image" />
+      <p style="text-align: center;">Scan this QR Code to complete verification.</p>
+      <button onclick="completeVerification()">Complete Verification</button>
+    </div>
+    <button id="payNowButton" class="hidden" onclick="processPayment()">Pay Now</button>
+  </div>
+
+  <!-- Confirmation Page -->
+  <div id="confirmationPage" class="hidden">
+                                                             
+ <h1>✅ Booking Confirmed!</h1>
+    <p><strong>Temple:</strong> <span id="confTemple"></span></p>
+    <p><strong>Date:</strong> <span id="confDate"></span></p>
+    <p><strong>Time:</strong> <span id="confTime"></span></p>
+    <p><strong>Differently Abled:</strong> <span id="confDifferentlyAbled"></span></p>
+    <p><strong>Need Help:</strong> <span id="confNeedHelp"></span></p>
+    <p><strong>Amount Paid:</strong> ₹<span id="confAmount"></span></p>
+    <button onclick="viewBookings()">View Bookings</button>
+    <button onclick="logout()">Logout</button>
+  </div>
+
+  <!-- View Booking Page -->
+  <div id="viewBookingPage" class="hidden">
+    <h1>Your Bookings</h1>
+    <ul id="bookingList"></ul>
+    <button onclick="cancelBooking()">Cancel Booking</button>
+    <button onclick="logout()">Logout</button>
+  </div>
+
+  <!-- Admin Login Page -->
+  <div id="adminLoginPage" class="hidden">
+    <h1>Admin Login</h1>
+    <input type="text" id="adminUsername" placeholder="Admin Username" required />
+    <input type="password" id="adminPassword" placeholder="Admin Password" required />
+                                                                 
+    <button onclick="adminLogin()">Login as Admin</button>
+    <p class="error" id="adminError"></p>
+  </div>
+
+  <!-- Admin Dashboard Page -->
+  <div id="adminDashboardPage" class="hidden">
+    <h1>Welcome, <span id="adminName"></span>!</h1>
+    <h2>Temple: <span id="adminTemple"></span></h2>
+    <h3>Available Seats: <span id="adminSeatCount"></span></h3>
+    <button onclick="resetSeats()">Reset Available Seats</button>
+    <h2>Bookings:</h2>
+    <ul id="adminBookingList"></ul>
+    <button onclick="logout()">Logout</button>
+  </div>
+
+</div>
+
+<script>
+  let currentUser = null;
+  let selectedTemple = null;
+
+  const users = [];
+  const admins = [
+    { username: "muruganAdmin", password: "admin123", temple: "Murugan Temple" },
+    { username: "mariyammanAdmin", password: "admin123", temple: "Mariyamman Temple" }
+                                                                 
+  ];
+                                                                     
+ const bookings = [];
+
+  // Seat availability tracking
+  const TEMPLE_SEATS = {
+    "Murugan Temple": 50,
+    "Mariyamman Temple": 50
+  };
+
+  // Pooja types with time slots
+  const TEMPLE_POOJA_TYPES = {
+    "Murugan Temple": {
+      Regular: { price: 0, times: ["06:00", "07:00", "08:00"] },
+      Special: { price: 500, times: ["05:00", "06:30"] }
+    },
+    "Mariyamman Temple": {
+      Regular: { price: 0, times: ["07:00", "08:00", "09:00"] },
+      Special: { price: 600, times: ["06:00", "07:30"] }
+    }
+  };
+
+  function showSection(sectionId) {
+    document.querySelectorAll('.container > div').forEach(div => div.classList.add('hidden'));
+    document.getElementById(sectionId).classList.remove('hidden');
+  }
+                                                                        
+  function register() {
+                                                               
+ const username = document.getElementById("username").value;
+    const password = document.getElementById("password").value;
+    if (!username || !password) {
+      document.getElementById("authError").textContent = "Please enter username and password.";
+      return;
+    }
+    const userExists = users.find(u => u.username === username);
+    if (userExists) {
+      document.getElementById("authError").textContent = "Username already exists.";
+      return;
+    }
+    users.push({ username, password });
+    document.getElementById("authError").textContent = "Registration successful!";
+  }
+
+  function login() {
+    const username = document.getElementById("username").value;
+    const password = document.getElementById("password").value;
+    const user = users.find(u => u.username === username && u.password === password);
+    if (user) {
+      currentUser = user;
+      showSection('templePage');
+                                                                  
+    } else {
+      document.getElementById("authError").textContent = "Invalid username or 
+password.";
+    }
+  }
+
+  function selectTemple(name, image) {
+    selectedTemple = { name, image };
+    document.getElementById("selectedTempleName").textContent = name;
+    document.getElementById("availableSeats").textContent = TEMPLE_SEATS[name];
+    updatePoojaDropdown();
+    updateTimingOptions();
+    showSection('bookingPage');
+  }
+
+  function updatePoojaDropdown() {
+    const poojaSelect = document.getElementById("poojaType");
+    poojaSelect.innerHTML = "";
+    const templeData = TEMPLE_POOJA_TYPES[selectedTemple.name];
+    Object.keys(templeData).forEach(poojaName => {
+      const opt = document.createElement("option");
+      opt.value = poojaName;
+      opt.textContent = `${poojaName}${templeData[poojaName].price > 0 ? ` (+₹${templeData[poojaName].price})` : ''}`;
+      poojaSelect.appendChild(opt);
+    });
+                                                                   
+  }
+
+  function updateTimingOptions() {
+    const poojaType = document.getElementById("poojaType").value;
+    const timeSelect = document.getElementById("bookingTime");
+    timeSelect.innerHTML = "";
+
+    const times = TEMPLE_POOJA_TYPES[selectedTemple.name][poojaType]?.times || [];
+    times.forEach(time => {
+      const opt = document.createElement("option");
+      opt.value = time;
+      opt.textContent = time;
+      timeSelect.appendChild(opt);
+    });
+  }
+
+  function generateAgeInputs() {
+    const numMembers = parseInt(document.getElementById("numMembers").value);
+    const container = document.getElementById("ageInputsContainer");
+    container.innerHTML = "";
+    for (let i = 1; i <= numMembers; i++) {
+      const div = document.createElement("div");
+      div.className = "age-box";
+      div.innerHTML = `<label>Member ${i} Age: <input type="number" id="age-${i}" min="0" required /></label>`;
+                                                                
+      container.appendChild(div);
+    }
+                                                              
+  }
+
+  function calculateAmount() {
+    const numMembers = parseInt(document.getElementById("numMembers").value);
+    let totalAmount = 0;
+    for (let i = 1; i <= numMembers; i++) {
+      const age = parseInt(document.getElementById(`age-${i}`).value);
+      if (isNaN(age)) {
+        alert(`Please enter valid age for Member ${i}`);
+        return;
+      }
+      if (age >= 10 && age <= 60) totalAmount += 100;
+    }
+    const selectedPooja = document.getElementById("poojaType").value;
+    totalAmount += TEMPLE_POOJA_TYPES[selectedTemple.name][selectedPooja].price;
+    document.getElementById("totalAmount").textContent = totalAmount;
+  }
+
+  function confirmBooking() {
+    document.getElementById("paymentAmount").textContent = document.getElementById("totalAmount").textContent;
+    showSection('paymentPage');
+                                                           
+  }
+
+  function verifyEmail() {
+const email = document.getElementById("userEmail").value;
+    if (!email) {
+      alert("Please enter a valid email.");
+      return;
+    }
+    generatedOtp = Math.floor(100000 + Math.random() * 900000);
+    console.log("Generated OTP:", generatedOtp);
+    alert(`Verification Code Sent: ${generatedOtp}`);
+    document.getElementById("otpSection").classList.remove("hidden");
+  }
+
+  function submitOtp() {
+    const enteredOtp = document.getElementById("otpInput").value;
+    if (!enteredOtp || isNaN(enteredOtp) || enteredOtp.length !== 6) {
+      alert("Please enter a valid 6-digit code.");
+      return;
+    }
+    if (enteredOtp === generatedOtp.toString()) {
+      alert("Verification Successful!");
+      document.getElementById("otpSection").classList.add("hidden");
+      document.getElementById("qrCodeFields").classList.remove("hidden");
+    } else {
+      alert("Invalid code. Please try again.");
+    }
+                                                                     
+  }
+
+  function completeVerification() {
+    alert("QR Code Scanned Successfully!");
+    document.getElementById("qrCodeFields").classList.add("hidden");
+    document.getElementById("payNowButton").classList.remove("hidden");
+  }
+
+  function processPayment() {
+    alert("Payment Successful!");
+
+    const temple = selectedTemple.name;
+    const date = document.getElementById("bookingDate").value;
+    const time = document.getElementById("bookingTime").value;
+    const amount = document.getElementById("paymentAmount").textContent;
+    const abled = document.getElementById("differentlyAbled").value;
+    const needHelp = document.getElementById("needHelp")?.value || "N/A";
+    const numMembers = parseInt(document.getElementById("numMembers").value);
+
+    if (numMembers > TEMPLE_SEATS[temple]) {
+      alert("Not enough seats available!");
+      return;
+    }
+    TEMPLE_SEATS[temple] -= numMembers;
+    document.getElementById("availableSeats").textContent = TEMPLE_SEATS[temple];
+                                                            
+    const booking = {
+      user: currentUser.username,
+      temple,
+      date,
+      time,
+      amount,
+      abled,
+      needHelp
+    };
+    bookings.push(booking);
+
+    document.getElementById("confTemple").textContent = temple;
+    document.getElementById("confDate").textContent = date;
+    document.getElementById("confTime").textContent = time;
+    document.getElementById("confDifferentlyAbled").textContent = abled;
+    document.getElementById("confNeedHelp").textContent = abled === "Yes" ? needHelp : "N/A";
+    document.getElementById("confAmount").textContent = amount;
+    showSection('confirmationPage');
+  }
+  function viewBookings() {
+    const list = document.getElementById("bookingList");
+    list.innerHTML = "";
+    const userBookings = bookings.filter(b => b.user === currentUser?.username);
+    if (userBookings.length === 0) {
+      list.innerHTML = "<li>No bookings found.</li>";
+
+                                                            38 
+} else {
+      userBookings.forEach((b, i) => {
+        const li = document.createElement("li");
+        li.textContent = `${b.temple} - ${b.date} at ${b.time}, Differently Abled: ${b.abled}, Need Help: ${b.needHelp}, Amount: ₹${b.amount}`;
+        list.appendChild(li);
+      });
+    }
+    showSection('viewBookingPage');
+  }
+
+  function cancelBooking() {
+    alert("Booking cancelled. Refund initiated.");
+    showSection('templePage');
+  }
+
+  function logout() {
+    currentUser = null;
+    selectedTemple = null;
+    showSection('loginPage');
+  }
+
+  function toggleAssistanceQuestion() {
+    const abled = document.getElementById("differentlyAbled").value;
+    document.getElementById("assistanceQuestion").classList.toggle("hidden", abled !== "Yes");
+  }
+                                                           
+  function adminLogin() {
+    const username = document.getElementById("adminUsername").value;
+    const password = document.getElementById("adminPassword").value;
+
+    const admin = admins.find(a => a.username === username && a.password === password);
+    if (admin) {
+      currentUser = { username: admin.username, role: 'admin', temple: admin.temple };
+      document.getElementById("adminName").textContent = admin.username;
+      document.getElementById("adminTemple").textContent = admin.temple;
+      document.getElementById("adminSeatCount").textContent = TEMPLE_SEATS[admin.temple];
+      displayAdminBookings(admin.temple);
+      showSection('adminDashboardPage');
+    } else {
+      document.getElementById("adminError").textContent = "Invalid admin credentials.";
+    }
+  }
+
+  function displayAdminBookings(templeName) {
+    const list = document.getElementById("adminBookingList");
+    list.innerHTML = "";
+    const templeBookings = bookings.filter(b => b.temple === templeName);
+
+    if (templeBookings.length === 0) {
+                                                             
+      list.innerHTML = "<li>No bookings found.</li>";
+    } else {
+      templeBookings.forEach((b, i) => {
+        const li = document.createElement("li");
+        li.textContent = `User: ${b.user}, Date: ${b.date}, Time: ${b.time}, Differently Abled: ${b.abled}, Need Help: ${b.needHelp}, Amount: ₹${b.amount}`;
+        list.appendChild(li);
+      });
+    }
+  }
+
+  function resetSeats() {
+    const adminTemple = document.getElementById("adminTemple").textContent;
+    TEMPLE_SEATS[adminTemple] = 50;
+    document.getElementById("adminSeatCount").textContent = 50;
+    document.getElementById("availableSeats").textContent = 50;
+    alert(`${adminTemple} seat count has been reset.`);
+    displayAdminBookings(adminTemple);
+  }
+</script>
+</body>
+</html>
